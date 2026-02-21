@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Generative AI Value Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #060d1f;
+    --navy-2: #0b1530;
+    --navy-3: #0f1e40;
+    --blue: #00c3ff;
+    --blue-dim: rgba(0,195,255,0.15);
+    --blue-glow: rgba(0,195,255,0.35);
+    --green: #00e5a0;
+    --green-dim: rgba(0,229,160,0.12);
+    --green-glow: rgba(0,229,160,0.3);
+    --amber: #f5a623;
+    --text: #e8f0ff;
+    --muted: rgba(232,240,255,0.5);
+  }
+
+  body {
+    background: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,195,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,195,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* Ambient glows */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,195,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide {
+    width: 1200px;
+    max-width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 2px;
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  .headline {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 820px;
+  }
+
+  .headline em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 680px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main {
+    display: grid;
+    grid-template-columns: 52px 1fr 300px;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  /* ─── ARROW COLUMN ─── */
+  .arrow-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .arrow-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translateX(-50%) rotate(180deg);
+    white-space: nowrap;
+  }
+
+  .arrow-track {
+    width: 2px;
+    flex: 1;
+    background: linear-gradient(to top, rgba(0,195,255,0.1), var(--blue));
+    position: relative;
+    box-shadow: 0 0 12px var(--blue-glow);
+    margin: 0 auto;
+  }
+
+  .arrow-head {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 14px solid var(--blue);
+    filter: drop-shadow(0 0 6px var(--blue));
+    margin: 0 auto;
+  }
+
+  .value-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    margin-top: 8px;
+    opacity: 0.7;
+  }
+
+  /* ─── STACK ─── */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .layer {
+    border-radius: 10px;
+    padding: 22px 28px;
+    position: relative;
+    border: 1px solid;
+    overflow: hidden;
+    transition: transform 0.2s;
+    cursor: default;
+  }
+
+  .layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .layer:hover::before { opacity: 1; }
+
+  /* Layer 4 — Premium Top */
+  .layer-4 {
+    background: linear-gradient(135deg, rgba(0,229,160,0.12) 0%, rgba(0,195,255,0.08) 100%);
+    border-color: rgba(0,229,160,0.5);
+    box-shadow: 0 0 30px rgba(0,229,160,0.15), inset 0 1px 0 rgba(0,229,160,0.3);
+    flex: 1.3;
+  }
+  .layer-4::before {
+    background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(0,195,255,0.05));
+  }
+
+  /* Layer 3 — Middleware */
+  .layer-3 {
+    background: linear-gradient(135deg, rgba(0,195,255,0.09) 0%, rgba(0,120,200,0.06) 100%);
+    border-color: rgba(0,195,255,0.35);
+    box-shadow: 0 0 20px rgba(0,195,255,0.1), inset 0 1px 0 rgba(0,195,255,0.2);
+    flex: 1.1;
+  }
+  .layer-3::before {
+    background: rgba(0,195,255,0.05);
+  }
+
+  /* Layer 2 — Commoditizing */
+  .layer-2 {
+    background: linear-gradient(135deg, rgba(0,195,255,0.05) 0%, rgba(10,25,60,0.8) 100%);
+    border-color: rgba(0,195,255,0.2);
+    box-shadow: 0 0 12px rgba(0,195,255,0.05);
+    flex: 1;
+  }
+  .layer-2::before {
+    background: rgba(0,195,255,0.03);
+  }
+
+  /* Layer 1 — Bedrock */
+  .layer-1 {
+    background: linear-gradient(135deg, rgba(10,25,60,0.9) 0%, rgba(6,13,31,0.95) 100%);
+    border-color: rgba(0,195,255,0.12);
+    flex: 0.9;
+  }
+  .layer-1::before {
+    background: rgba(0,195,255,0.02);
+  }
+
+  /* Decorative top-right badge for layer 4 */
+  .layer-badge {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .badge-top {
+    background: rgba(0,229,160,0.15);
+    color: var(--green);
+    border: 1px solid rgba(0,229,160,0.4);
+  }
+
+  .badge-mid { background: rgba(0,195,255,0.12); color: var(--blue); border: 1px solid rgba(0,195,255,0.3); }
+  .badge-commodity { background: rgba(245,166,35,0.12); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-base { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); }
+
+  .layer-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .layer-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .layer-4 .layer-title { color: var(--green); text-shadow: 0 0 20px rgba(0,229,160,0.4); }
+  .layer-3 .layer-title { color: var(--blue); text-shadow: 0 0 20px rgba(0,195,255,0.3); }
+  .layer-2 .layer-title { color: rgba(0,195,255,0.75); }
+  .layer-1 .layer-title { color: rgba(232,240,255,0.55); }
+
+  .layer-insight-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .layer-4 .layer-insight-label { color: rgba(0,229,160,0.7); }
+  .layer-3 .layer-insight-label { color: rgba(0,195,255,0.7); }
+  .layer-2 .layer-insight-label { color: rgba(245,166,35,0.7); }
+  .layer-1 .layer-insight-label { color: rgba(232,240,255,0.35); }
+
+  .layer-insight {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 520px;
+  }
+
+  .layer-insight strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* Dots separator */
+  .layer-divider {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    display: inline-block;
+    margin: 0 6px;
+  }
+
+  .layer-4 .layer-divider { background: var(--green); }
+  .layer-3 .layer-divider { background: var(--blue); }
+  .layer-2 .layer-divider { background: var(--amber); }
+  .layer-1 .layer-divider { background: var(--muted); }
+
+  /* Moat strength bar */
+  .moat-bar-wrap {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .moat-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .moat-track {
+    flex: 1;
+    max-width: 160px;
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .moat-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .layer-4 .moat-fill { width: 90%; background: linear-gradient(90deg, var(--green), #00f7c3); box-shadow: 0 0 8px var(--green-glow); }
+  .layer-3 .moat-fill { width: 60%; background: linear-gradient(90deg, var(--blue), #00d4ff); box-shadow: 0 0 8px var(--blue-glow); }
+  .layer-2 .moat-fill { width: 30%; background: linear-gradient(90deg, var(--amber), #ffb84d); }
+  .layer-1 .moat-fill { width: 50%; background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.15)); }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pro-tip-card {
+    background: linear-gradient(145deg, rgba(0,195,255,0.06), rgba(0,229,160,0.04));
+    border: 1px solid rgba(0,195,255,0.25);
+    border-radius: 12px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .pro-tip-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    box-shadow: 0 0 12px var(--blue-glow);
+  }
+
+  .pro-tip-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pro-tip-eyebrow::before {
+    content: '⬡';
+    font-size: 12px;
+  }
+
+  .pro-tip-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .pro-tip-title span {
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .pro-tip-body {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .pro-tip-body strong {
+    color: rgba(232,240,255,0.8);
+    font-weight: 500;
+  }
+
+  /* Players list */
+  .players {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .player-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 6px var(--blue);
+    flex-shrink: 0;
+  }
+
+  .player-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .player-note {
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* Key metrics mini cards */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .metric-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-value.blue { color: var(--blue); text-shadow: 0 0 12px var(--blue-glow); }
+  .metric-value.green { color: var(--green); text-shadow: 0 0 12px var(--green-glow); }
+
+  .metric-desc {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .footer-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+  }
+
+  .footer-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .footer-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(0,195,255,0.25);
+  }
+
+  .footer-dot.active { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .layer { animation: fadeUp 0.5s ease both; }
+  .layer-4 { animation-delay: 0.05s; }
+  .layer-3 { animation-delay: 0.15s; }
+  .layer-2 { animation-delay: 0.25s; }
+  .layer-1 { animation-delay: 0.35s; }
+  .pro-tip-card { animation: fadeUp 0.5s ease 0.4s both; }
+  .header { animation: fadeUp 0.5s ease 0s both; }
+</style>
+</head>
+<body>
+
+<div class="slide">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="eyebrow">Strategic Intelligence · Generative AI</div>
+    <h1 class="headline">
+      The Generative AI Value Stack:<br>
+      From <em>Commodities</em> to Vertical Moats
+    </h1>
+    <p class="subtitle">
+      While hardware and models are becoming interchangeable utilities, the real enterprise value is captured by owning the end-user workflow.
+    </p>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main">
+
+    <!-- ARROW COL -->
+    <div class="arrow-col">
+      <div class="arrow-head"></div>
+      <div class="arrow-track"></div>
+      <div class="value-label">Value Migration</div>
+    </div>
+
+    <!-- STACK -->
+    <div class="stack">
+
+      <!-- LAYER 4 -->
+      <div class="layer layer-4">
+        <span class="layer-badge badge-top">High-Margin Goal</span>
+        <div class="layer-number">Layer 4 — Top of Stack</div>
+        <div class="layer-title">
+          Vertical AI Agents
+        </div>
+        <div class="layer-insight-label">The High-Margin Goal</div>
+        <div class="layer-insight">
+          Success comes from deep workflow integration and <strong>proprietary data loops</strong> that create defensible niche moats in specific verticals.
+        </div>
+        <div class="moat-bar-wrap">
+          <span class="moat-label">Moat Strength</span>
+          <div class="moat-track"><div class="moat-fill"></div></div>
+          <span class="moat-label" style="color: var(--green);">Very High</span>
+        </div>
+      </div>
+
+      <!-- LAYER 3 -->
+      <div class="layer layer-3">
+        <span class="layer-badge badge-mid">Essential Plumbing</span>
+        <div class="layer-number">Layer 3 — Orchestration</div>
+        <div class="layer-title">
+          Middleware &amp; Orchestration
+        </div>
+        <div class="layer-insight-label">The Essential Plumbing</div>
+        <div class="layer-insight">
+          These tools are the <strong>critical bridge</strong> between raw models and complex business logic — enabling memory, routing, and multi-agent coordination.
+        </div>
+        <div class="moat-bar-wrap">
+          <span class="moat-label">Moat Strength</span>
+          <div class="moat-track"><div class="moat-fill"></div></div>
+          <span class="moat-label" style="color: var(--blue);">Moderate</span>
+        </div>
+      </div>
+
+      <!-- LAYER 2 -->
+      <div class="layer layer-2">
+        <span class="layer-badge badge-commodity">⚠ Commoditizing</span>
+        <div class="layer-number">Layer 2 — Foundation</div>
+        <div class="layer-title">
+          Foundation Models
+        </div>
+        <div class="layer-insight-label">The Commoditization Zone</div>
+        <div class="layer-insight">
+          Models are becoming the <strong>'electricity' of the stack</strong> — powerful but interchangeable utilities facing intense price wars as capabilities converge across providers.
+        </div>
+        <div class="moat-bar-wrap">
+          <span class="moat-label">Moat Strength</span>
+          <div class="moat-track"><div class="moat-fill"></div></div>
+          <span class="moat-label" style="color: var(--amber);">Declining</span>
+        </div>
+      </div>
+
+      <!-- LAYER 1 -->
+      <div class="layer layer-1">
+        <span class="layer-badge badge-base">Hyperscaler Dominated</span>
+        <div class="layer-number">Layer 1 — Base</div>
+        <div class="layer-title">
+          Infrastructure &amp; Compute
+        </div>
+        <div class="layer-insight-label">The Bedrock</div>
+        <div class="layer-insight">
+          A crowded but capital-intensive layer dominated by a few hyperscalers — <strong>high capex, thin margins</strong>, providing the scale to build and train at frontier.
+        </div>
+        <div class="moat-bar-wrap">
+          <span class="moat-label">Moat Strength</span>
+          <div class="moat-track"><div class="moat-fill"></div></div>
+          <span class="moat-label">Capital Moat</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value green">↑87%</div>
+          <div class="metric-desc">YoY growth in vertical AI deployments</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value blue">70%</div>
+          <div class="metric-desc">Cost reduction in foundation model APIs (2023–25)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value blue">3×</div>
+          <div class="metric-desc">Higher retention for workflow-embedded AI vs. point tools</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value green">$4.4T</div>
+          <div class="metric-desc">Projected enterprise AI value creation by 2030</div>
+        </div>
+      </div>
+
+      <div class="pro-tip-card">
+        <div class="pro-tip-eyebrow">Executive Pro-Tip</div>
+        <div class="pro-tip-title">The <span>Application Flip</span></div>
+        <div class="pro-tip-body">
+          The ecosystem is a highly integrated value chain where a few players like <strong>Amazon, Google, and Microsoft</strong> span multiple layers — but the economic moat is rapidly shifting upward.
+          <br><br>
+          Applications now win by leveraging <strong>proprietary data</strong> to solve acute, industry-specific pain points that general models fundamentally cannot address.
+        </div>
+
+        <div class="players">
+          <div class="player-row">
+            <div class="player-dot" style="background: var(--green); box-shadow: 0 0 6px var(--green);"></div>
+            <span class="player-name">Vertical AI Apps</span>
+            <span class="player-note">↑ Capturing value</span>
+          </div>
+          <div class="player-row">
+            <div class="player-dot"></div>
+            <span class="player-name">Orchestration Layer</span>
+            <span class="player-note">→ Contested</span>
+          </div>
+          <div class="player-row">
+            <div class="player-dot" style="background: var(--amber); box-shadow: 0 0 6px rgba(245,166,35,0.5);"></div>
+            <span class="player-name">Foundation Models</span>
+            <span class="player-note">↓ Compressing</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="footer-brand">Generative AI Market Intelligence · 2025</span>
+    <div class="footer-dots">
+      <div class="footer-dot"></div>
+      <div class="footer-dot active"></div>
+      <div class="footer-dot"></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
